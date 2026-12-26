@@ -1,29 +1,10 @@
 const nav = document.querySelector('.nav');
 const burger = document.getElementById('burger');
 
-// English lives in the markup; Arabic in data-ar (data-ar-html when it contains tags).
-const texts = [...document.querySelectorAll('[data-ar], [data-ar-html]')]
-  .map((el) => ({ el, html: el.hasAttribute('data-ar-html'), en: el.innerHTML }));
-
-function setLang(lang) {
-  const ar = lang === 'ar';
-  for (const { el, html, en } of texts) {
-    if (!ar) el.innerHTML = en;
-    else if (html) el.innerHTML = el.dataset.arHtml;
-    else el.textContent = el.dataset.ar;
-  }
-  document.documentElement.lang = lang;
-  document.documentElement.dir = ar ? 'rtl' : 'ltr';
-  document.getElementById('lang-code').textContent = ar ? 'AR' : 'EN';
-  localStorage.setItem('lang', lang);
+// Arabic is its own page (ar/), built by build.py. Keep old ?lang=ar links working.
+if (new URLSearchParams(location.search).get('lang') === 'ar' && document.documentElement.lang !== 'ar') {
+  location.replace('ar/' + location.hash);
 }
-
-document.getElementById('lang').addEventListener('click', () => {
-  setLang(document.documentElement.lang === 'ar' ? 'en' : 'ar');
-});
-
-const saved = new URLSearchParams(location.search).get('lang') || localStorage.getItem('lang');
-if (saved === 'ar') setLang('ar');
 
 function toggleMenu(open) {
   nav.classList.toggle('open', open);
